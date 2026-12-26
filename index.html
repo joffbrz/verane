@@ -7,200 +7,208 @@
   <meta name="description" content="VERANE place un vrai verre devant le plan. Lancer de rayons, dispersion, poignées 3D. Plugin OpenFX pour DaVinci Resolve, Apple Silicon. Licence à vie, 59 €.">
   <meta property="og:title" content="VERANE">
   <meta property="og:description" content="Un verre devant le plan. Plugin OpenFX pour DaVinci Resolve.">
-  <meta property="og:image" content="https://joffbrz.github.io/verane/og.jpg">
+  <meta property="og:image" content="og.jpg">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23050505'/%3E%3Cpath d='M7 24 L16 6 L25 24' fill='none' stroke='%23f3f1eb' stroke-width='1.6'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23070706'/%3E%3Cpath d='M8 23.5 L16 7.5 L24 23.5' fill='none' stroke='%23efeae0' stroke-width='1.4'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #050505;
-      --ink: #f3f1eb;
-      --mute: #8d8982;
-      --line: rgba(243, 241, 235, 0.14);
-      --panel: #0b0b0b;
-      --step: 8px;
-      --s2: 16px;
-      --s3: 24px;
-      --s4: 32px;
-      --s5: 48px;
-      --s6: 64px;
-      --s7: 96px;
-      --s8: 128px;
+      --bg: #070706;
+      --ink: #efeae0;
+      --mute: #9a9488;
+      --line: rgba(239, 234, 224, 0.12);
       --ease: cubic-bezier(0.16, 1, 0.3, 1);
     }
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
-    html, body { margin: 0; background: var(--bg); color: var(--ink); }
+    html, body { margin: 0; background: var(--bg); color: var(--ink); overflow-x: hidden; }
     body {
-      font: 400 17px/1.5 "Schibsted Grotesk", sans-serif;
+      font: 400 16px/1.45 "Instrument Sans", sans-serif;
       text-wrap: pretty;
     }
     img { display: block; width: 100%; height: 100%; object-fit: cover; }
     a { color: inherit; }
     button { font: inherit; color: inherit; }
     .skip {
-      position: absolute; left: var(--s2); top: -48px; z-index: 20;
+      position: absolute; left: 16px; top: -48px; z-index: 30;
       background: var(--ink); color: var(--bg); padding: 8px 12px;
     }
-    .skip:focus { top: var(--s2); }
-    .wrap { width: min(1280px, calc(100% - 40px)); margin: 0 auto; }
-    header {
-      position: sticky; top: 0; z-index: 8;
+    .skip:focus { top: 16px; }
+
+    .stage {
+      height: 100dvh;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto 1fr auto;
+      background: #000;
+      overflow: hidden;
+    }
+    .stage > * { min-width: 0; }
+    .bar {
       display: flex; align-items: center; justify-content: space-between;
-      gap: var(--s2); min-height: 64px; padding: 0 20px;
-      background: #050505;
-      border-bottom: 1px solid var(--line);
+      gap: 16px; min-height: 56px; padding: 0 22px;
+      background: #070706;
     }
     .mark {
-      font-weight: 500; letter-spacing: 0.28em; text-decoration: none;
-      font-size: 13px;
+      font-family: "Instrument Serif", serif;
+      font-size: 22px; letter-spacing: 0.18em; text-decoration: none;
     }
-    nav { display: flex; align-items: center; gap: 28px; }
-    nav a { text-decoration: none; color: var(--mute); font-size: 14px; }
-    nav a:hover, nav a:focus-visible { color: var(--ink); }
-    .cta {
+    .buy {
       display: inline-flex; align-items: center; justify-content: center;
-      min-height: 44px; padding: 0 18px;
-      background: var(--ink); color: var(--bg);
-      text-decoration: none; font-size: 14px; font-weight: 500;
-      border: 0; cursor: pointer; white-space: nowrap; flex: 0 0 auto;
+      min-height: 36px; padding: 0 14px;
+      border: 1px solid var(--ink); color: var(--ink);
+      text-decoration: none; font-size: 13px; letter-spacing: 0.04em;
+      white-space: nowrap;
     }
-    .cta:focus-visible, nav a:focus-visible, .look:focus-visible, .handle:focus-visible {
+    .buy:hover, .buy:focus-visible { background: var(--ink); color: var(--bg); }
+    .buy:focus-visible, .look:focus-visible, .handle:focus-visible, .mark:focus-visible {
       outline: 2px solid var(--ink); outline-offset: 3px;
     }
-    .hero {
-      position: relative; min-height: 100dvh;
-      display: grid; align-items: end;
-    }
-    .hero picture, .hero img { position: absolute; inset: 0; }
-    .hero-copy {
-      position: relative; z-index: 1;
-      padding: var(--s8) 0 var(--s6);
-      background: linear-gradient(transparent, rgba(5, 5, 5, 0.55) 28%, rgba(5, 5, 5, 0.92));
-    }
-    .kicker {
-      margin: 0 0 var(--s2); color: var(--mute);
-      font-size: 13px; letter-spacing: 0.16em; text-transform: uppercase;
-    }
-    h1 {
-      margin: 0; max-width: 12ch;
-      font-size: clamp(44px, 8vw, 92px); font-weight: 500;
-      line-height: 0.94; letter-spacing: -0.03em; text-wrap: balance;
-    }
-    .lead { margin: var(--s3) 0 0; max-width: 34ch; font-size: 20px; color: #d8d4cc; }
-    .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3); margin-top: var(--s4); }
-    .meta { margin: 0; color: var(--mute); font-size: 14px; }
-    section { padding: var(--s8) 0; scroll-margin-top: 72px; }
-    #rendus { padding-top: var(--s6); }
-    h2 {
-      margin: 0 0 var(--s2);
-      font-size: clamp(28px, 4vw, 44px); font-weight: 500;
-      line-height: 1.05; letter-spacing: -0.03em; text-wrap: balance;
-    }
-    .sub { margin: 0 0 var(--s5); max-width: 46ch; color: var(--mute); }
+
     .monitor {
       position: relative; background: #000;
-      border: 1px solid var(--line);
-      width: min(100%, calc(50vh * 16 / 9));
-      margin: 0 auto;
-      aspect-ratio: 16 / 9; overflow: hidden;
-      touch-action: none; user-select: none;
+      min-height: 0; overflow: hidden;
+      touch-action: none; user-select: none; cursor: ew-resize;
     }
-    .monitor img { position: absolute; inset: 0; }
+    .monitor picture, .monitor img { position: absolute; inset: 0; }
     .before {
       position: absolute; inset: 0;
       clip-path: inset(0 calc(100% - var(--split, 50%)) 0 0);
     }
     .tag {
-      position: absolute; top: 14px; z-index: 2;
-      padding: 6px 8px; background: rgba(5, 5, 5, 0.72);
-      font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase;
+      position: absolute; bottom: 16px; z-index: 2;
+      font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase;
+      color: var(--ink); text-shadow: 0 1px 12px rgba(0,0,0,0.7);
     }
-    .tag-before { left: 14px; }
-    .tag-after { right: 14px; }
+    .tag-before { left: 18px; }
+    .tag-after { right: 18px; }
     .handle {
       position: absolute; top: 0; bottom: 0; left: var(--split, 50%);
-      width: 44px; margin-left: -22px; z-index: 3;
+      width: 48px; margin-left: -24px; z-index: 3;
       background: transparent; border: 0; padding: 0; cursor: ew-resize;
     }
     .handle::before {
       content: ""; position: absolute; top: 0; bottom: 0; left: 50%;
-      width: 1px; background: var(--ink);
+      width: 1px; background: rgba(239, 234, 224, 0.92);
     }
     .knob {
       position: absolute; top: 50%; left: 50%;
-      width: 44px; height: 44px; margin: -22px 0 0 -22px;
-      border: 1px solid var(--ink); border-radius: 50%;
-      background: rgba(5, 5, 5, 0.78);
+      width: 36px; height: 36px; margin: -18px 0 0 -18px;
+      border: 1px solid rgba(239, 234, 224, 0.9);
+      background: rgba(7, 7, 6, 0.55);
+      backdrop-filter: blur(8px);
     }
     .knob::before, .knob::after {
       content: ""; position: absolute; top: 50%;
-      width: 7px; height: 7px; margin-top: -4px;
-      border-top: 1.5px solid var(--ink); border-right: 1.5px solid var(--ink);
+      width: 6px; height: 6px; margin-top: -3px;
+      border-top: 1px solid var(--ink); border-right: 1px solid var(--ink);
     }
-    .knob::before { left: 12px; transform: rotate(-135deg); }
-    .knob::after { right: 12px; transform: rotate(45deg); }
-    .look-note { margin: var(--s2) 0 0; color: var(--mute); font-size: 14px; min-height: 1.5em; }
+    .knob::before { left: 9px; transform: rotate(-135deg); }
+    .knob::after { right: 9px; transform: rotate(45deg); }
+
+    .deck {
+      background: #070706;
+      padding: 14px 22px 18px;
+      border-top: 1px solid var(--line);
+      min-width: 0;
+    }
+    .deck-row {
+      display: flex; align-items: baseline; justify-content: space-between;
+      gap: 16px; margin-bottom: 12px;
+    }
+    .look-name {
+      margin: 0; font-family: "Instrument Serif", serif;
+      font-size: 28px; font-weight: 400; letter-spacing: -0.02em;
+    }
+    .look-note { margin: 0; color: var(--mute); font-size: 14px; max-width: 52ch; }
     .rail {
-      display: flex; gap: 10px; margin-top: var(--s3);
-      overflow-x: auto; padding-bottom: 6px;
-      scrollbar-width: thin;
+      display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px;
+      scrollbar-width: none; min-width: 0; max-width: 100%;
     }
+    .rail::-webkit-scrollbar { display: none; }
     .look {
-      flex: 0 0 132px; padding: 0; border: 1px solid var(--line);
-      background: var(--panel); cursor: pointer; text-align: left;
+      flex: 0 0 108px; padding: 0; border: 0; background: transparent;
+      cursor: pointer; text-align: left; opacity: 0.48;
     }
-    .look[aria-pressed="true"] { border-color: var(--ink); }
+    .look[aria-pressed="true"] { opacity: 1; }
     .look img { aspect-ratio: 16 / 9; height: auto; }
     .look span {
-      display: block; padding: 8px 8px 10px;
-      font-size: 12px; letter-spacing: 0.04em; color: var(--mute);
+      display: block; margin-top: 6px;
+      font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mute);
     }
     .look[aria-pressed="true"] span { color: var(--ink); }
-    .objects {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+
+    .wrap { width: min(1120px, calc(100% - 44px)); margin: 0 auto; }
+    section { padding: 88px 0; }
+    h2 {
+      margin: 0 0 14px;
+      font-family: "Instrument Serif", serif;
+      font-size: clamp(36px, 5vw, 58px); font-weight: 400;
+      line-height: 0.98; letter-spacing: -0.03em;
     }
-    .objects figure { margin: 0; }
-    .objects .frame { aspect-ratio: 16 / 9; overflow: hidden; background: #000; }
-    figcaption { margin-top: 10px; color: var(--mute); font-size: 14px; }
-    .fiche { max-width: 820px; }
-    dl { margin: 0; }
-    .fiche dl div {
-      display: grid; grid-template-columns: 160px 1fr; gap: var(--s2);
-      padding: 14px 0; border-top: 1px solid var(--line);
+    .lead { margin: 0; max-width: 38ch; color: #d4cfc4; font-size: 20px; }
+    .pair {
+      display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 48px; align-items: end;
     }
-    dt { color: var(--mute); font-size: 14px; }
+    .still { margin: 0; }
+    .still .frame { aspect-ratio: 16 / 9; overflow: hidden; background: #000; }
+    .still figcaption {
+      margin-top: 10px; color: var(--mute);
+      font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase;
+    }
+    .stills {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 48px;
+    }
+
+    .specs { border-top: 1px solid var(--line); }
+    .specs dl { margin: 28px 0 0; }
+    .specs dl div {
+      display: grid; grid-template-columns: 180px 1fr; gap: 20px;
+      padding: 16px 0; border-top: 1px solid var(--line);
+    }
+    dt { color: var(--mute); font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; }
     dd { margin: 0; }
+
     .offer {
-      display: grid; grid-template-columns: 1fr 1fr; gap: var(--s6);
-      padding-top: var(--s5); border-top: 1px solid var(--line);
+      display: grid; grid-template-columns: 1fr 1fr; gap: 48px;
+      padding-top: 28px; border-top: 1px solid var(--line);
     }
     .price {
-      margin: 0; font-size: clamp(56px, 8vw, 88px);
-      font-weight: 500; letter-spacing: -0.04em; line-height: 0.9;
+      margin: 8px 0 18px;
+      font-family: "Instrument Serif", serif;
+      font-size: clamp(72px, 10vw, 112px); line-height: 0.85; letter-spacing: -0.04em;
     }
-    .offer ul { margin: var(--s3) 0 0; padding: 0; list-style: none; }
-    .offer li { padding: 12px 0; border-bottom: 1px solid var(--line); color: #d8d4cc; }
+    .offer p { margin: 0 0 22px; color: #d4cfc4; max-width: 34ch; }
+    .offer ul { margin: 0; padding: 0; list-style: none; }
+    .offer li { padding: 14px 0; border-bottom: 1px solid var(--line); color: #d4cfc4; }
+    .solid {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-height: 48px; padding: 0 22px;
+      background: var(--ink); color: var(--bg);
+      text-decoration: none; font-size: 15px; font-weight: 500;
+    }
     footer {
-      padding: var(--s5) 0 var(--s6);
-      border-top: 1px solid var(--line);
-      color: var(--mute); font-size: 13px;
+      padding: 28px 0 40px; border-top: 1px solid var(--line);
+      color: var(--mute); font-size: 12px;
     }
+
     @media (max-width: 800px) {
-      header { padding: 0 14px; }
-      nav a:not(.cta) { display: none; }
-      .cta { padding: 0 14px; font-size: 13px; }
-      .mark { letter-spacing: 0.18em; }
-      .objects, .offer, .fiche dl div { grid-template-columns: 1fr; }
-      .monitor { width: 100%; }
-      .hero-copy { padding: var(--s7) 0 var(--s5); }
-      section { padding: var(--s7) 0; }
-      .wrap { width: min(1280px, calc(100% - 28px)); }
+      .bar, .deck { padding-left: 14px; padding-right: 14px; }
+      .mark { letter-spacing: 0.12em; font-size: 20px; }
+      .buy { padding: 0 10px; font-size: 12px; }
+      .look-name { font-size: 22px; }
+      .deck-row { flex-direction: column; gap: 4px; }
+      .look { flex-basis: 92px; }
+      .pair, .stills, .offer, .specs dl div { grid-template-columns: 1fr; }
+      .wrap { width: min(1120px, calc(100% - 28px)); }
+      section { padding: 64px 0; }
+      .stage { height: 100dvh; }
+      .monitor { min-height: 0; }
     }
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
@@ -208,119 +216,109 @@
   </style>
 </head>
 <body>
-  <a class="skip" href="#contenu">Aller au contenu</a>
-  <header>
-    <a class="mark" href="#haut">VERANE</a>
-    <nav aria-label="Principal">
-      <a href="#rendus">Rendus</a>
-      <a href="#fiche">Fiche</a>
-      <a href="#licence">Licence</a>
-      <a class="cta" href="#licence">Acheter — 59 €</a>
-    </nav>
-  </header>
+  <a class="skip" href="#suite">Aller au contenu</a>
 
-  <main id="contenu">
-    <div class="hero" id="haut">
+  <div class="stage" id="haut">
+    <header class="bar">
+      <a class="mark" href="#haut">VERANE</a>
+      <a class="buy" id="buy-top" href="#acheter">Acheter — 59 €</a>
+    </header>
+
+    <div class="monitor" id="monitor" style="--split: 48%">
       <picture>
-        <source srcset="img/web/pluie.webp" type="image/webp">
-        <img src="img/web/pluie.jpg" alt="Voiture de nuit vue à travers un verre couvert de pluie">
+        <source id="after-webp" srcset="img/web/pluie.webp" type="image/webp">
+        <img id="after" src="img/web/pluie.jpg" alt="Plan vu à travers le verre">
       </picture>
-      <div class="hero-copy">
-        <div class="wrap">
-          <p class="kicker">Plugin OpenFX · DaVinci Resolve</p>
-          <h1>Un verre devant le plan.</h1>
-          <p class="lead">La lumière traverse le prisme, se disperse, et l’image reste lisible.</p>
-          <div class="hero-actions">
-            <a class="cta" href="#rendus">Voir les rendus</a>
-            <p class="meta">Apple Silicon · macOS 14 · 59 €</p>
-          </div>
-        </div>
+      <div class="before">
+        <picture>
+          <source id="before-webp" srcset="img/web/voiture.webp" type="image/webp">
+          <img id="before" src="img/web/voiture.jpg" alt="Plan source">
+        </picture>
       </div>
+      <span class="tag tag-before">Source</span>
+      <span class="tag tag-after" id="after-tag">Pluie</span>
+      <button class="handle" id="handle" type="button" aria-label="Comparer la source et le rendu" aria-valuemin="0" aria-valuemax="100" aria-valuenow="48" role="slider">
+        <span class="knob" aria-hidden="true"></span>
+      </button>
     </div>
 
-    <section id="rendus">
-      <div class="wrap">
-        <h2>Huit verres.</h2>
-        <p class="sub">Glisse la barre. À gauche le plan source, à droite le rendu VERANE.</p>
-        <div class="monitor" id="monitor" style="--split: 52%">
-          <picture>
-            <source id="after-webp" srcset="img/web/pluie.webp" type="image/webp">
-            <img id="after" src="img/web/pluie.jpg" alt="Plan vu à travers le verre">
-          </picture>
-          <div class="before">
+    <div class="deck">
+      <div class="deck-row">
+        <p class="look-name" id="look-name">Pluie</p>
+        <p class="look-note" id="look-note">Gouttes sur la vitre, lampadaire réfracté, le plan reste lisible.</p>
+      </div>
+      <div class="rail" id="rail" role="listbox" aria-label="Choisir un verre"></div>
+    </div>
+  </div>
+
+  <main id="suite">
+    <section>
+      <div class="wrap pair">
+        <div>
+          <h2>Un verre devant le plan.</h2>
+          <p class="lead">L’indice, l’épaisseur et la dispersion sont calculés. Ce n’est pas un flou, ni une texture posée sur l’image.</p>
+        </div>
+        <figure class="still">
+          <div class="frame">
             <picture>
-              <source id="before-webp" srcset="img/web/voiture.webp" type="image/webp">
-              <img id="before" src="img/web/voiture.jpg" alt="Plan source">
+              <source srcset="img/web/prisme.webp" type="image/webp">
+              <img src="img/web/prisme.jpg" alt="Portrait traversé par un prisme">
             </picture>
           </div>
-          <span class="tag tag-before">Source</span>
-          <span class="tag tag-after" id="after-tag">Pluie</span>
-          <button class="handle" id="handle" type="button" aria-label="Comparer la source et le rendu" aria-valuemin="0" aria-valuemax="100" aria-valuenow="52" role="slider">
-            <span class="knob" aria-hidden="true"></span>
-          </button>
-        </div>
-        <p class="look-note" id="look-note">Gouttes sur la vitre, lampadaire réfracté, le plan reste lisible.</p>
-        <div class="rail" id="rail" role="listbox" aria-label="Choisir un verre"></div>
+          <figcaption>Prisme · spectre dans les hautes lumières</figcaption>
+        </figure>
+      </div>
+      <div class="wrap stills">
+        <figure class="still">
+          <div class="frame">
+            <picture>
+              <source srcset="img/web/sphere.webp" type="image/webp">
+              <img src="img/web/sphere.jpg" alt="Sphère de verre devant la voiture de nuit">
+            </picture>
+          </div>
+          <figcaption>Sphère · image inversée</figcaption>
+        </figure>
+        <figure class="still">
+          <div class="frame">
+            <picture>
+              <source srcset="img/web/cristal.webp" type="image/webp">
+              <img src="img/web/cristal.jpg" alt="Cristal taillé devant le plateau">
+            </picture>
+          </div>
+          <figcaption>Cristal · dispersion sur les arêtes</figcaption>
+        </figure>
       </div>
     </section>
 
-    <section>
+    <section class="specs" id="fiche">
       <div class="wrap">
-        <h2>Le verre lui-même.</h2>
-        <p class="sub">Sphère et cristal taillé, posés devant le plan. Les reflets et le spectre viennent du matériau.</p>
-        <div class="objects">
-          <figure>
-            <div class="frame">
-              <picture>
-                <source srcset="img/web/sphere.webp" type="image/webp">
-                <img src="img/web/sphere.jpg" alt="Sphère de verre devant la voiture de nuit">
-              </picture>
-            </div>
-            <figcaption>Sphère · verre extra-clair</figcaption>
-          </figure>
-          <figure>
-            <div class="frame">
-              <picture>
-                <source srcset="img/web/cristal.webp" type="image/webp">
-                <img src="img/web/cristal.jpg" alt="Cristal taillé devant le plateau">
-              </picture>
-            </div>
-            <figcaption>Cristal taillé · dispersion sur les arêtes</figcaption>
-          </figure>
-        </div>
-      </div>
-    </section>
-
-    <section id="fiche">
-      <div class="wrap fiche">
-        <h2>Ce que le moteur calcule.</h2>
-        <p class="sub">Lancer de rayons sur Metal. Le verre a un indice, une absorption, une épaisseur. Ce n’est pas un flou ni une texture posée sur l’image.</p>
+        <h2>Le moteur.</h2>
         <dl>
           <div><dt>Formes</dt><dd>33 formes, dont un objet OBJ importé.</dd></div>
           <div><dt>Verres</dt><dd>15 matériaux mesurés, de Schott N-BK7 au diamant, plus un mode libre.</dd></div>
           <div><dt>Lumière</dt><dd>Dispersion, reflets, lumières, HDRI.</dd></div>
           <div><dt>Viewer</dt><dd>Poignées 3D dans DaVinci Resolve.</dd></div>
           <div><dt>Mouvement</dt><dd>Animation enregistrée, dont un fichier de téléphone.</dd></div>
-          <div><dt>Transition</dt><dd>VERANE Transition : le verre passe et change de plan.</dd></div>
+          <div><dt>Transition</dt><dd>Le verre passe et change de plan.</dd></div>
           <div><dt>Couleur</dt><dd>Rec.709, sRGB, Log, ACEScct, linéaire.</dd></div>
-          <div><dt>Machine</dt><dd>Apple Silicon, macOS 14 ou plus récent.</dd></div>
+          <div><dt>Machine</dt><dd>Apple Silicon, macOS 14 ou plus récent. Interface en français.</dd></div>
         </dl>
       </div>
     </section>
 
-    <section id="licence">
+    <section id="acheter">
       <div class="wrap offer">
         <div>
           <h2>Licence à vie.</h2>
           <p class="price">59 €</p>
-          <p class="sub">Deux Mac. Mises à jour de la version 1. Essai complet : le mot TRIAL reste sur l’image tant que la clé n’est pas activée.</p>
-          <a class="cta" href="#licence">Acheter — 59 €</a>
+          <p>Deux Mac. Mises à jour de la version 1. L’essai garde toutes les fonctions : le mot TRIAL reste sur l’image tant que la clé n’est pas activée.</p>
+          <a class="solid" id="buy-main" href="#acheter">Acheter — 59 €</a>
         </div>
         <ul>
           <li>Paiement par Gumroad, TVA comprise.</li>
-          <li>Clé envoyée après l’achat. Activation une fois en ligne, ensuite hors ligne.</li>
+          <li>La clé arrive après l’achat. Activation une fois en ligne, ensuite hors ligne.</li>
           <li>Installation : double-clic sur Installer.command. Si macOS bloque le fichier, Réglages Système, Confidentialité et sécurité, Ouvrir quand même.</li>
-          <li>Interface en français.</li>
+          <li>Plugin OpenFX pour DaVinci Resolve.</li>
         </ul>
       </div>
     </section>
@@ -333,6 +331,7 @@
   </footer>
 
   <script>
+    const ACHAT = "";
     const looks = [
       { id: "pluie", name: "Pluie", before: "voiture", after: "pluie", note: "Gouttes sur la vitre, lampadaire réfracté, le plan reste lisible." },
       { id: "fantome", name: "Fantôme", before: "portrait", after: "fantome", note: "Double image, focale décalée, le visage tient encore." },
@@ -348,20 +347,21 @@
     const handle = document.getElementById("handle");
     const rail = document.getElementById("rail");
     const note = document.getElementById("look-note");
+    const lookName = document.getElementById("look-name");
     const afterTag = document.getElementById("after-tag");
-    let split = 52;
+    let split = 48;
     let current = looks[0];
 
-    function asset(name, ext) {
-      return "img/web/" + name + "." + ext;
+    if (ACHAT) {
+      document.getElementById("buy-top").href = ACHAT;
+      document.getElementById("buy-main").href = ACHAT;
     }
-    function png(name) {
-      return "img/web/" + name + ".jpg";
-    }
+
+    function asset(name, ext) { return "img/web/" + name + "." + ext; }
     function setPicture(webpId, imgId, name, alt) {
       document.getElementById(webpId).srcset = asset(name, "webp");
       const img = document.getElementById(imgId);
-      img.src = png(name);
+      img.src = asset(name, "jpg");
       img.alt = alt;
     }
     function applyLook(look) {
@@ -369,6 +369,7 @@
       setPicture("before-webp", "before", look.before, "Plan source");
       setPicture("after-webp", "after", look.after, look.name + " appliqué au plan");
       afterTag.textContent = look.name;
+      lookName.textContent = look.name;
       note.textContent = look.note;
       rail.querySelectorAll(".look").forEach((btn) => {
         btn.setAttribute("aria-pressed", btn.dataset.id === look.id ? "true" : "false");
